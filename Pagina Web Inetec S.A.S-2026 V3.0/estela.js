@@ -2,9 +2,8 @@ const canvas = document.getElementById('canvas-estela');
 const ctx = canvas.getContext('2d');
 
 let mouse = { x: undefined, y: undefined };
-let cuadritos = [];
+let particulas = [];
 
-// Ajustar el tamaño del lienzo al tamaño de la ventana
 function ajustarPantalla() {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
@@ -12,21 +11,20 @@ function ajustarPantalla() {
 window.addEventListener('resize', ajustarPantalla);
 ajustarPantalla();
 
-// Detectar movimiento del mouse
 window.addEventListener('mousemove', (e) => {
     mouse.x = e.clientX;
     mouse.y = e.clientY;
-    // Crea rastro
     for(let i = 0; i < 2; i++) {
-        cuadritos.push(new Cuadrito());
+        particulas.push(new Circulito());
     }
 });
 
-class Cuadrito {
+class Circulito {
     constructor() {
         this.x = mouse.x;
         this.y = mouse.y;
-        this.size = Math.random() * 7 + 3; // Tamaño de los cuadros
+        // El 'size' ahora actuará como el radio del círculo
+        this.size = Math.random() * 5 + 2; 
         this.speedX = Math.random() * 1 - 0.5;
         this.speedY = Math.random() * 1 - 0.5;
         this.opacity = 1;
@@ -35,29 +33,30 @@ class Cuadrito {
     update() {
         this.x += this.speedX;
         this.y += this.speedY;
-        this.opacity -= 0.015; // Velocidad de desvanecimiento
+        this.opacity -= 0.015;
     }
 
     draw() {
-        // Color azul con la opacidad actual
         ctx.fillStyle = `rgba(0, 123, 255, ${this.opacity})`;
         ctx.strokeStyle = `rgba(0, 200, 255, ${this.opacity})`;
         ctx.lineWidth = 1;
         
-        ctx.fillRect(this.x, this.y, this.size, this.size);
-        ctx.strokeRect(this.x, this.y, this.size, this.size); // El borde azul que pediste
+        ctx.beginPath(); // Iniciamos el trazo
+        // ctx.arc(x, y, radio, ánguloInicial, ánguloFinal)
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); 
+        ctx.fill();   // Rellenamos el círculo
+        ctx.stroke(); // Dibujamos el borde
     }
 }
 
 function animar() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    for (let i = 0; i < cuadritos.length; i++) {
-        cuadritos[i].update();
-        cuadritos[i].draw();
+    for (let i = 0; i < particulas.length; i++) {
+        particulas[i].update();
+        particulas[i].draw();
         
-        // Borrar cuadros invisibles para no saturar la memoria
-        if (cuadritos[i].opacity <= 0) {
-            cuadritos.splice(i, 1);
+        if (particulas[i].opacity <= 0) {
+            particulas.splice(i, 1);
             i--;
         }
     }
